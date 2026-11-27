@@ -1,0 +1,16 @@
+<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(76 56) rotate(50) scale(235)">
+      <stop stop-color="#315ED2"/>
+      <stop offset="1" stop-color="#07134C"/>
+    </radialGradient>
+    <linearGradient id="coin" x1="72" y1="44" x2="182" y2="210" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFE86A"/>
+      <stop offset="1" stop-color="#F29E09"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="72" fill="url(#bg)" stroke="#1CE0FF" stroke-width="8"/>
+  <path d="M128 30L140 49L163 46L165 68L185 79L172 97L180 117L157 120L148 139L128 127L108 139L99 120L76 117L84 97L71 79L91 68L93 46L116 49L128 30Z" fill="#FFD93A"/>
+  <circle cx="128" cy="139" r="67" fill="url(#coin)" stroke="#FFF19A" stroke-width="5"/>
+  <path d="M97 101H156M106 101V173M150 101V173M97 173H159M106 136H143C154 136 159 130 159 120C159 110 153 105 143 105H106M106 136H146C157 136 162 143 162 153C162 165 155 173 145 173H106" stroke="#12266D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

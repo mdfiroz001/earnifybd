@@ -1,0 +1,12 @@
+{
+  "routes": [
+    { "path": "/", "title": "EARNIFY BD Home" },
+    { "path": "/tasks", "title": "Earnify Tasks" },
+    { "path": "/mining", "title": "Earnify Mining" },
+    { "path": "/games", "title": "Earnify Games" },
+    { "path": "/wallet", "title": "Earnify Wallet" },
+    { "path": "/leaderboard", "title": "Earnify Leaderboard" },
+    { "path": "/profile", "title": "Earnify Profile" },
+    { "path": "/bonus", "title": "Earnify Daily Bonus" }
+  ]
+}
