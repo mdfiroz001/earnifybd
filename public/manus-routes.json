@@ -7,6 +7,7 @@
     { "path": "/wallet", "title": "Earnify Wallet" },
     { "path": "/leaderboard", "title": "Earnify Leaderboard" },
     { "path": "/profile", "title": "Earnify Profile" },
-    { "path": "/bonus", "title": "Earnify Daily Bonus" }
+    { "path": "/bonus", "title": "Earnify Daily Bonus" },
+    { "path": "/admin", "title": "Earnify Admin" }
   ]
 }

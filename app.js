@@ -23,6 +23,7 @@ SESSION_HOURS = Number(data.adminSettings?.sessionHours || SESSION_HOURS);
 let view = (location.pathname.replace(/^\/+/, '') || 'home');
 const routes = ['home','tasks','mining','games','wallet','leaderboard','profile','bonus','referral','quiz','premium','notifications','admin'];
 let adminUnlocked = false;
+let lastMiningStatus = data.mining.status;
 if (!routes.includes(view)) view = 'home';
 let toastTimer;
 const $ = (s,root=document)=>root.querySelector(s);
@@ -90,7 +91,7 @@ function claimMining(){
  data.balance+=reward;data.earned+=reward;data.todayEarned+=reward;data.mining.status='claimed';data.mining.claimed=reward;addTx('Mining Reward',reward);save();render();toast(`${fmt(reward)} Coin Wallet-এ যোগ হয়েছে।`);
 }
 function header(){
- return `<header class="topbar"><div class="brand-lockup"><div class="logo-badge"><span>E</span></div><div class="wordmark"><strong>EARNIFY BD</strong><small>EARN • PLAY • GROW</small></div></div><div class="top-actions"><span class="demo-pill">DEMO</span><button class="admin-shortcut" data-action="admin-access">${icon('user',15)} Admin</button><button class="icon-button" data-view="notifications" aria-label="Notifications">${icon('bell',20)}</button></div></header>`;
+ return `<header class="topbar"><div class="brand-lockup"><div class="logo-badge"><span>E</span></div><div class="wordmark"><strong>EARNIFY BD</strong><small>EARN • PLAY • GROW</small></div></div><div class="top-actions"><span class="demo-pill">DEMO</span><button class="icon-button" data-view="notifications" aria-label="Notifications">${icon('bell',20)}</button></div></header>`;
 }
 function greeting(){return `<section class="greeting-row"><div class="greeting-copy"><span class="eyebrow">EARNIFY BD • REWARDS</span><h1>স্বাগতম, <em>${esc(data.user.name)}</em></h1><p>আজকের ছোট জয়গুলো জমুক।</p></div><div class="avatar">${esc((data.user.name||'U').slice(0,1).toUpperCase())}</div></section>`;}
 function walletHero(){return `<section class="hero-grid"><article class="wallet-card"><div class="wallet-top"><div><h2>আপনার Wallet Balance</h2><p>Virtual in-app coin balance</p></div><div class="coin-orbit">E</div></div><div class="balance"><strong>${fmt(data.balance)}</strong><span>EARNIFY COIN</span></div><div class="wallet-bottom"><span class="ghost-caption">Demo balance • এই ডিভাইসে সংরক্ষিত</span><button class="outline-action" data-view="wallet">${icon('wallet',15)} Wallet ${icon('arrow',15)}</button></div></article><div class="stats-grid"><article class="stat-card"><div class="stat-icon green">${icon('chart',21)}</div><div class="stat-copy"><p>আজকের আয়</p><strong>+${fmt(data.todayEarned)}</strong><small>Virtual rewards</small></div></article><article class="stat-card"><div class="stat-icon">${icon('users',21)}</div><div class="stat-copy"><p>রেফারেল</p><strong>${data.referrals}</strong><small>Demo profile</small></div></article><article class="stat-card"><div class="stat-icon gold">${icon('trophy',21)}</div><div class="stat-copy"><p>আপনার র‍্যাঙ্ক</p><strong>#—</strong><small>Live rank unavailable</small></div></article></div></section>`;}
@@ -98,7 +99,7 @@ function fan(){return `<div class="fan-stage"><div class="fan ${miningStatus()==
 function miningCard(){
  const st=miningStatus(),p=Math.min(100,accrued()/(SESSION_HOURS*RATE_PER_HOUR)*100);
  let action=st==='idle'||st==='claimed'?`<button class="primary-action" data-action="mine-start">${icon('play')} Start Mining</button>`:st==='active'?`<div class="action-pair"><button class="primary-action" data-action="mine-pause">${icon('pause')} Pause</button><button class="primary-action secondary-action" data-action="mine-claim" disabled>Claim after timer</button></div>`:st==='paused'?`<div class="action-pair"><button class="primary-action" data-action="mine-resume">${icon('play')} Resume</button><button class="primary-action secondary-action" data-action="mine-reset">Cancel</button></div>`:`<button class="primary-action" data-action="mine-claim">${icon('coin')} Claim ${fmt(accrued())} Coins</button>`;
- return `<section class="section"><div class="section-head"><div><h2>Virtual Mining</h2><p>১২ ঘণ্টার Virtual Coin Reward Session</p></div><button class="text-button" data-view="mining">বিস্তারিত ${icon('arrow',13)}</button></div><article class="mining-card"><div class="mining-layout">${fan()}<div class="mining-copy"><div class="live-pill ${st==='active'?'':'is-paused'}">${st==='active'?'MINING ACTIVE':st==='paused'?'MINING PAUSED':st==='claimable'?'REWARD READY':'MINING INACTIVE'}</div><h3>${st==='active'||st==='paused'?time(remaining()):st==='claimable'?'00:00:00':'12:00:00'}</h3><div class="timer-label">${st==='claimable'?'আপনার Reward Claim করার জন্য প্রস্তুত':'Remaining session time'}</div><div class="progress-row"><div class="progress-track"><span style="width:${p}%"></span></div><strong>${Math.floor(p)}%</strong></div><div class="mining-meta"><div class="meta-chip">${icon('zap',15)} ${RATE_PER_HOUR} Coins/Hour</div><div class="meta-chip">${icon('clock',15)} ${SESSION_HOURS} Hours</div></div>${action}<p class="mining-note">Reward সময়ের অনুপাতে হিসাব করা হয়; Pause করলে সময় গণনা বন্ধ থাকে।</p></div></div></article></section>`;
+ return `<section class="section"><div class="section-head"><div><h2>Virtual Mining</h2><p>১২ ঘণ্টার Virtual Coin Reward Session</p></div><button class="text-button" data-view="mining">বিস্তারিত ${icon('arrow',13)}</button></div><article class="mining-card"><div class="mining-layout">${fan()}<div class="mining-copy"><div class="live-pill ${st==='active'?'':'is-paused'}" data-mining-status>${st==='active'?'MINING ACTIVE':st==='paused'?'MINING PAUSED':st==='claimable'?'REWARD READY':'MINING INACTIVE'}</div><h3 data-mining-time>${st==='active'||st==='paused'?time(remaining()):st==='claimable'?'00:00:00':'12:00:00'}</h3><div class="timer-label">${st==='claimable'?'আপনার Reward Claim করার জন্য প্রস্তুত':'Remaining session time'}</div><div class="progress-row"><div class="progress-track"><span data-mining-progress style="width:${p}%"></span></div><strong data-mining-percent>${Math.floor(p)}%</strong></div><div class="mining-meta"><div class="meta-chip">${icon('zap',15)} ${RATE_PER_HOUR} Coins/Hour</div><div class="meta-chip">${icon('clock',15)} ${SESSION_HOURS} Hours</div></div>${action}<p class="mining-note">Reward সময়ের অনুপাতে হিসাব করা হয়; Pause করলে সময় গণনা বন্ধ থাকে।</p></div></div></article></section>`;
 }
 function quick(){const a=[['tasks','tasks','Tasks','কাজ করে Coin নিন'],['games','game','Games','গেম খেলুন'],['bonus','gift','Daily Bonus','দৈনিক বোনাস'],['leaderboard','trophy','Leaderboard','র‍্যাঙ্ক দেখুন']];return `<section class="section"><div class="section-head"><div><h2>Quick Actions</h2><p>আপনার পছন্দের ফিচার বেছে নিন</p></div></div><div class="quick-grid">${a.map(([v,i,t,c])=>`<button class="quick-card" data-view="${v}"><span class="quick-top"><span class="quick-icon">${icon(i,21)}</span>${icon('arrow',15)}</span><span><strong>${t}</strong><p>${c}</p></span></button>`).join('')}</div></section>`;}
 function home(){const notice=data.adminSettings?.announcement;return `${greeting()}${notice?`<div class="home-announcement"><span>📢</span><div><b>Announcement</b><p>${esc(notice)}</p></div></div>`:''}${walletHero()}${miningCard()}${quick()}${transactions(3)}`;}
@@ -173,9 +174,19 @@ function premium(){return `<section class="section"><div class="view-card"><span
 function notifications(){return `<section class="section"><div class="view-card"><span class="eyebrow">UPDATES</span><h2>Notifications</h2><p>এই Demo App-এর local notifications.</p>${data.notifications.map(n=>`<div class="list-row"><div class="list-copy"><strong>${esc(n.title)}</strong><span>${esc(n.body)}</span></div></div>`).join('')||'<p>কোনো নতুন Notification নেই।</p>'}</div></section>`;}
 function content(){switch(view){case'home':return home();case'mining':return miningPage();case'tasks':return tasks();case'games':return games();case'wallet':return wallet();case'leaderboard':return leaderboard();case'profile':return profile();case'bonus':return bonus();case'referral':return referral();case'quiz':return quiz();case'premium':return premium();case'notifications':return notifications();case'admin':return adminPage();default:return home();}}
 function nav(){const items=[['home','home','Home'],['tasks','tasks','Tasks'],['mining','zap','Mining'],['games','game','Games'],['wallet','wallet','Wallet']];return `<nav class="bottom-nav">${items.map(([v,i,l])=>`<button class="nav-item ${view===v?'active':''}" data-view="${v}">${icon(i,20)}<span>${l}</span></button>`).join('')}</nav>`;}
-function render(){const root=$('#app');root.innerHTML=`<main class="dashboard">${header()}${content()}${nav()}</main>`;bind();}
+function adminHeader(){return `<header class="topbar admin-topbar"><div class="brand-lockup"><div class="logo-badge"><span>E</span></div><div class="wordmark"><strong>EARNIFY BD</strong><small>ADMIN CONTROL CENTER</small></div></div><a class="admin-back" href="/">Open User App ${icon('arrow',14)}</a></header>`;}
+function render(){const root=$('#app');root.innerHTML=view==='admin'?`<main class="dashboard admin-shell">${adminHeader()}${content()}</main>`:`<main class="dashboard">${header()}${content()}${nav()}</main>`;bind();}
 function go(v){view=v;history.pushState({},'',v==='home'?'/':`/${v}`);render();window.scrollTo({top:0,behavior:'smooth'});}
 function reward(type,amount){data.balance+=amount;data.earned+=amount;data.todayEarned+=amount;addTx(type,amount);save();}
+function updateLiveMining(){
+ const status=miningStatus();
+ const timer=$('[data-mining-time]'), progress=$('[data-mining-progress]'), percent=$('[data-mining-percent]');
+ if(!timer||!progress||!percent)return;
+ const value=Math.min(100,accrued()/(SESSION_HOURS*RATE_PER_HOUR)*100);
+ timer.textContent=status==='active'||status==='paused'?time(remaining()):status==='claimable'?'00:00:00':'12:00:00';
+ progress.style.width=`${value}%`;
+ percent.textContent=`${Math.floor(value)}%`;
+}
 function bind(){
  document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
  document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',async()=>{
@@ -205,5 +216,15 @@ function bind(){
 window.addEventListener('popstate',()=>{view=location.pathname.replace(/^\/+/, '')||'home';if(!routes.includes(view))view='home';render();});
 render();
 registerTelegramUser();
-setInterval(()=>{if(data.mining.status==='active'&&Date.now()>=data.mining.endsAt){data.mining.status='claimable';save();toast('Mining Session শেষ! আপনার Reward Claim করুন।');}if(view==='home'||view==='mining')render();else if(view==='leaderboard'&&Date.now()%60000<1000)render();},1000);
+setInterval(()=>{
+ const status=miningStatus();
+ if(status!==lastMiningStatus){
+  lastMiningStatus=status;
+  save();
+  if(status==='claimable')toast('Mining Session শেষ! আপনার Reward Claim করুন।');
+  render();
+  return;
+ }
+ if(view==='home'||view==='mining')updateLiveMining();
+},1000);
 setTimeout(()=>$('.boot-screen')?.classList.add('is-hidden'),450);
