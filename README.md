@@ -1,35 +1,34 @@
-# EARNIFY BD
+# EARNIFY BD — Frontend Demo + Telegram Messaging Backend
 
-EARNIFY BD is a responsive, Bengali-first virtual rewards dashboard inspired by the supplied mobile reference design. It uses a premium white glassmorphism visual system with blue/purple reward gradients, wallet balance cards, virtual mining, quick actions, leaderboard, tasks, games, wallet and profile views.
+This source package extends the EARNIFY BD frontend demo with a secure, queue-based Telegram Bot messaging subsystem.
 
-## Current scope
-
-This repository contains the polished interactive front-end foundation. It includes responsive UI, route-like view switching, a live virtual mining countdown, persistent mobile navigation, toast feedback, Vite build tooling, a production Dockerfile, route manifest, and branded logo asset.
-
-Telegram authentication, Supabase persistence, RLS policies, server-side reward settlement, admin controls, ad-provider verification, payment workflows, and Telegram notifications still require backend configuration and implementation. The UI does not claim real cryptocurrency mining or blockchain settlement.
-
-## Run locally
-
+## Frontend
 ```bash
 npm install
 npm run dev
+npm run build
 ```
 
-The development server runs on port 3000.
+## Telegram Messaging
+See **[TELEGRAM-BOT-MESSAGING.md](./TELEGRAM-BOT-MESSAGING.md)** for full Supabase SQL, Edge Function deployment, Bot webhook, dispatcher schedule, environment setup and event integration.
 
-## Production container
+Included:
+- Admin Panel: direct Telegram message and broadcast controls.
+- Server-side Telegram Mini App initData signature validation and single-admin authorization.
+- `/start` and `/stop` Bot webhook.
+- Registered bot-user directory and queued notifications.
+- Retry/backoff dispatcher and delivery status tracking.
+- Shared `enqueueEarnifyEvent()` helper for secure business event notifications.
 
-```bash
-docker build -t earnifybd .
-docker run --rm -p 3000:3000 -e PORT=3000 earnifybd
-```
+## Required setup before sending
+1. Create a Supabase project and run `supabase/migrations/202611270001_telegram_messaging.sql`.
+2. Configure `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_ID`, `TELEGRAM_WEBHOOK_SECRET`, and `TELEGRAM_DISPATCH_SECRET` as Supabase Edge Function secrets.
+3. Deploy all three Edge Functions.
+4. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in Vercel.
+5. Configure the Telegram webhook and scheduled dispatcher as documented.
+6. Ensure every recipient has opened the bot and pressed `/start`.
 
-## Project files
+## Honest project status
+The existing EARNIFY BD UI still stores mining, tasks, games, wallet and profile demo data in browser localStorage. This package does **not** convert those demo features into a production database-backed earning app. A browser-only reward action cannot safely trigger a trusted success notification. To notify for all real activities, each production server-side action must call the provided `enqueueEarnifyEvent()` helper after its database transaction succeeds. Event names and message templates are included for mining, tasks, quiz, games, ads, daily bonus, referrals, deposits, withdrawals, premium and admin balance changes.
 
-- `index.html` — application shell.
-- `app.js` — interactive view rendering and mining state.
-- `styles.css` — responsive visual system and component styles.
-- `public/manus-routes.json` — declared route manifest.
-- `public/logo.svg` — EARNIFY BD brand mark.
-- `Dockerfile` — production container contract.
-- `plan.md` and `TODO.md` — design decisions and follow-up outcomes.
+No Telegram message can be delivered until the Bot, Supabase secrets, webhook, database migration and dispatcher are configured. The demo PIN is not production authentication; the message API separately validates Telegram initData and the configured Admin Telegram ID.
