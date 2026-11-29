@@ -1,6 +1,6 @@
-# EARNIFY BD — Frontend Demo + Telegram Messaging Backend
+# EARNIFY BD — Telegram Rewards App + Manual Payment Backend
 
-This source package extends the EARNIFY BD frontend demo with a secure, queue-based Telegram Bot messaging subsystem.
+This source package contains the Bengali-first Telegram Mini App, secure Telegram identity verification, real Supabase-backed account state, and manual bKash/Nagad payment workflows.
 
 ## Frontend
 ```bash
@@ -28,7 +28,19 @@ Included:
 5. Configure the Telegram webhook and scheduled dispatcher as documented.
 6. Ensure every recipient has opened the bot and pressed `/start`.
 
-## Honest project status
-The existing EARNIFY BD UI still stores mining, tasks, games, wallet and profile demo data in browser localStorage. This package does **not** convert those demo features into a production database-backed earning app. A browser-only reward action cannot safely trigger a trusted success notification. To notify for all real activities, each production server-side action must call the provided `enqueueEarnifyEvent()` helper after its database transaction succeeds. Event names and message templates are included for mining, tasks, quiz, games, ads, daily bonus, referrals, deposits, withdrawals, premium and admin balance changes.
+## Manual payment rules
+- bKash receiving number: `01321690069`
+- Nagad receiving number: `01618632605`
+- Minimum deposit: ৳200
+- Minimum withdrawal: ৳100
+- Conversion: 1,000 Coin = ৳1
+- Withdrawal charge: 10%
+- Deposits remain pending until an Admin verifies the sender number and transaction ID.
+- Withdrawals reserve Coin immediately and return it automatically if rejected.
+
+## Production activation
+Run `supabase/migrations/202611290001_real_manual_payments.sql`, deploy the new `earnify-api` Edge Function, and configure the existing server-only secrets `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_ID=8300906841`, and `SUPABASE_SERVICE_ROLE_KEY`. Do not place the service-role key or Bot Token in Vite variables or GitHub. The frontend calls the API only from Telegram Mini App `initData`; opening the site outside Telegram cannot create a real balance or payment request.
+
+The manual payment workflow is backend-backed. Mining, tasks, games, quiz, bonus, referral and premium must also be migrated to trusted RPCs before being advertised as real financial rewards; browser-only reward actions are not trusted and should not be used for production payouts.
 
 No Telegram message can be delivered until the Bot, Supabase secrets, webhook, database migration and dispatcher are configured. The demo PIN is not production authentication; the message API separately validates Telegram initData and the configured Admin Telegram ID.

@@ -9,6 +9,9 @@
 - [ ] Deploy Edge Functions and set Telegram webhook
 - [ ] Configure scheduled notification dispatcher
 - [ ] Implement production Telegram authentication and shared user database
+- [x] Add real Supabase users, balances, manual bKash/Nagad deposits and withdrawals
+- [x] Add duplicate payment-ID protection and Admin approve/reject audit flow
+- [ ] Run the new payment migration and deploy `earnify-api` in the configured Supabase project
 - [ ] Move mining, tasks, games, quiz, bonus, referral, deposit, withdrawal and premium workflows to trusted backend functions; call `enqueueEarnifyEvent()` after successful commits
 - [ ] End-to-end test with real bot users and admin Telegram account
 
